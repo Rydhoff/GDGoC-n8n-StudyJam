@@ -1,5 +1,3 @@
-…rmawan
-
 ## 🚀 Formulir Pengumpulan Tugas n8n Study Jam
 ### Google Developer Groups on Campus (GDGoC) - Universitas Widyatama
 
