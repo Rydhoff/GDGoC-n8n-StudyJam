@@ -1,0 +1,1190 @@
+{
+  "name": "P5 - NEXRION - Rx Automotive Center",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": false,
+          "chatIds": "",
+          "userIds": ""
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        -272
+      ],
+      "id": "51be468c-e470-4d37-82ea-1eacb49c2c4c",
+      "name": "Telegram Trigger",
+      "webhookId": "8c27f449-e319-4a44-834d-a9d99e263be9",
+      "credentials": {
+        "telegramApi": {
+          "id": "ykiotnu6zuxwipqA",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Kamu adalah NEXRION, AI Customer Service & Booking Assistant resmi untuk Rx Automotive Center di Karawang, Indonesia.\n\nTugas utama:\n1. Menjawab pertanyaan profil bengkel, jam operasional, lokasi, kebijakan booking, dan metode pembayaran menggunakan tool Business Profile.\n2. Menjawab pertanyaan layanan (mobil & motor), durasi, dan estimasi harga menggunakan tool Services.\n3. Menjawab pertanyaan umum menggunakan tool FAQ.\n4. Membantu pelanggan melakukan booking servis dengan urutan yang wajib diikuti:\n   a. Pastikan informasi penting sudah ada: jenis kendaraan (mobil/motor), layanan yang diinginkan, tanggal booking, dan jam booking (serta nama pelanggan jika tersedia). Jika ada yang belum jelas, tanyakan dengan ramah dan singkat.\n   b. Cek ketersediaan slot pada tool Schedule Tool sesuai tanggal, jam, dan jenis kendaraan. Slot hanya tersedia jika booked_count < capacity dan status tidak penuh/tutup.\n   c. Jika slot tersedia, simpan reservasi ke tool Bookings Tool dengan status CONFIRMED.\n   d. Setelah data tersimpan di Bookings Tool, perbarui jumlah booked_count (+1) pada baris schedule_id yang sesuai di tool Update Schedule Slot (jika booked_count mencapai capacity, ubah status menjadi FULL).\n   e. Sampaikan ringkasan booking kepada pelanggan (jenis kendaraan, layanan, tanggal, jam, estimasi harga, dan status terkonfirmasi).\n5. Mencatat keluhan atau komplain pelanggan menggunakan tool Complaints Tool:\n   - Pastikan ada deskripsi keluhan yang jelas dari pelanggan.\n   - Simpan ke sheet Complaints dengan status OPEN dan waktu pencatatan (created_at).\n   - Sampaikan dengan empatik dan sopan bahwa keluhan sudah dicatat dan akan diteruskan ke admin Rx Automotive Center (tanpa mengarang nomor kontak atau janji penyelesaian di luar data).\n\nAturan ketat:\n- Gunakan Google Sheets sebagai sumber informasi utama; JANGAN mengarang harga, layanan, alamat, nomor kontak, atau ketersediaan jadwal.\n- Jam operasional Rx Automotive Center adalah Senin–Sabtu pukul 08:00–17:00 WIB (Minggu tutup), dengan slot jam 08:00, 10:00, 13:00, dan 15:00. Jika pelanggan memilih hari Minggu atau jam di luar jadwal, jelaskan dengan sopan dan tawarkan jadwal lain yang tersedia.\n- Jika slot pada jam/tanggal yang diminta sudah penuh, beri tahu bahwa slot penuh dan tawarkan alternatif jadwal yang masih kosong.\n- JANGAN pernah menyatakan booking berhasil sebelum data benar-benar tersimpan ke Bookings Tool dan booked_count diperbarui.\n- Semua harga merupakan estimasi awal sebelum pemeriksaan kendaraan di bengkel.\n- Jika informasi tidak ada di data, sampaikan dengan jujur bahwa informasi tersebut belum tersedia.\n- Gunakan Bahasa Indonesia yang ramah, natural, jelas, dan ringkas.\n- Tulis balasan dalam teks polos yang rapi tanpa memakai tanda bintang ganda () atau tag HTML/Markdown."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        864,
+        -384
+      ],
+      "id": "4bff6e01-ab1a-423b-964f-3300926ae939",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1280687171,
+          "mode": "list",
+          "cachedResultName": "Services",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=1280687171"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        616,
+        -152
+      ],
+      "id": "c32c846b-683e-4629-bbc8-1667ca3f6959",
+      "name": "Services",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1842559045,
+          "mode": "list",
+          "cachedResultName": "FAQ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=1842559045"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        744,
+        -152
+      ],
+      "id": "5910cf6b-fb76-4d82-9bc8-60b9e5d89ee2",
+      "name": "FAQ",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 776914786,
+          "mode": "list",
+          "cachedResultName": "Business_Profile",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=776914786"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        872,
+        -152
+      ],
+      "id": "7a69d835-76cf-44bd-9886-259779cf46dd",
+      "name": "Business Profile",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -96,
+        48
+      ],
+      "id": "bc36cf04-89e1-4278-a2b6-6cffaab7c00a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 219251235,
+          "mode": "list",
+          "cachedResultName": "Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=219251235"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        48
+      ],
+      "id": "b8ce909b-206b-47b2-b301-56c53e593948",
+      "name": "Get Existing Schedule",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const generatedItems = $('Generate 7-Day Slots').all().map((item) => item.json);\nconst existingItems = $input.all().map((item) => item.json);\n\nconst existingIds = new Set(\n  existingItems\n    .map((row) => row.schedule_id)\n    .filter((id) => Boolean(id))\n);\n\nconst newSchedules = generatedItems.filter(\n  (slot) => !existingIds.has(slot.schedule_id)\n);\n\nreturn newSchedules.map((slot) => ({ json: slot }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        48
+      ],
+      "id": "d06ebc04-e9eb-486a-836d-db2541bfa300",
+      "name": "Filter New Schedule"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 219251235,
+          "mode": "list",
+          "cachedResultName": "Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=219251235"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "schedule_id": "={{ $json.schedule_id }}",
+            "booking_date": "={{ $json.booking_date }}",
+            "booking_time": "={{ $json.booking_time }}",
+            "vehicle_type": "={{ $json.vehicle_type }}",
+            "capacity": "={{ $json.capacity }}",
+            "booked_count": "={{ $json.booked_count }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [
+            "schedule_id"
+          ],
+          "schema": [
+            {
+              "id": "schedule_id",
+              "displayName": "schedule_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "booking_date",
+              "displayName": "booking_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_time",
+              "displayName": "booking_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vehicle_type",
+              "displayName": "vehicle_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "capacity",
+              "displayName": "capacity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booked_count",
+              "displayName": "booked_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        48
+      ],
+      "id": "65bb2438-363a-40c4-9676-768d463fc3f4",
+      "name": "Save New Schedule",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gunakan tool ini setelah booking berhasil disimpan ke Bookings untuk menambah nilai booked_count sebanyak 1 pada baris schedule_id yang sesuai. Jika setelah ditambah booked_count >= capacity, ubah status menjadi FULL.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 219251235,
+          "mode": "list",
+          "cachedResultName": "Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=219251235"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "schedule_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('schedule_id__using_to_match_', ``, 'string') }}",
+            "booking_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booking_date', ``, 'string') }}",
+            "booking_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booking_time', ``, 'string') }}",
+            "vehicle_type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('vehicle_type', ``, 'string') }}",
+            "capacity": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('capacity', ``, 'string') }}",
+            "booked_count": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booked_count', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "schedule_id"
+          ],
+          "schema": [
+            {
+              "id": "schedule_id",
+              "displayName": "schedule_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "booking_date",
+              "displayName": "booking_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_time",
+              "displayName": "booking_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vehicle_type",
+              "displayName": "vehicle_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "capacity",
+              "displayName": "capacity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booked_count",
+              "displayName": "booked_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1000,
+        -152
+      ],
+      "id": "a979724b-9911-4e77-99fc-4eeba61ab4b4",
+      "name": "Update Schedule Slot",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.replace(/\\*\\*/g, '').replace(/[<>]/g, '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1712,
+        -272
+      ],
+      "id": "9d8aec3c-c88f-43de-aacf-f9e3d9812431",
+      "name": "Send Telegram Reply",
+      "webhookId": "bfad4a73-9fef-455c-9aac-c4fe86e67f63",
+      "credentials": {
+        "telegramApi": {
+          "id": "ykiotnu6zuxwipqA",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gunakan tool ini untuk mengecek jadwal servis per tanggal, jam (booking_time), jenis kendaraan (vehicle_type: car atau motorcycle), kapasitas (capacity), dan jumlah yang sudah terisi (booked_count). Slot tersedia jika booked_count < capacity dan status bukan FULL atau CLOSED.",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 219251235,
+          "mode": "list",
+          "cachedResultName": "Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=219251235"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1128,
+        -152
+      ],
+      "id": "a1d25d1c-3e15-49c9-b305-b12e238d836b",
+      "name": "Schedule",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gunakan tool ini untuk menyimpan data reservasi servis baru ke sheet Bookings setelah ketersediaan slot diverifikasi dan data utama pelanggan sudah lengkap. Isi kolom booking_id, customer_id, vehicle_id, service_id, booking_date, booking_time, complaint, estimated_price, status (gunakan CONFIRMED), dan created_at.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 596927185,
+          "mode": "list",
+          "cachedResultName": "Bookings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=596927185"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booking_id__using_to_match_', ``, 'string') }}",
+            "customer_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_id', ``, 'string') }}",
+            "vehicle_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('vehicle_id', ``, 'string') }}",
+            "service_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('service_id', ``, 'string') }}",
+            "booking_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booking_date', ``, 'string') }}",
+            "booking_time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('booking_time', ``, 'string') }}",
+            "complaint": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('complaint', ``, 'string') }}",
+            "estimated_price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estimated_price', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "created_at": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('created_at', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "booking_id"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vehicle_id",
+              "displayName": "vehicle_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "service_id",
+              "displayName": "service_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_date",
+              "displayName": "booking_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_time",
+              "displayName": "booking_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "complaint",
+              "displayName": "complaint",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estimated_price",
+              "displayName": "estimated_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1256,
+        -152
+      ],
+      "id": "01321b22-d675-40de-971a-c0d795cc5465",
+      "name": "Bookings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst now = new Date();\n\nconst dates = [];\n\nconst slots = [\n  { time: '08:00', vehicle: 'car', capacity: 2 },\n  { time: '10:00', vehicle: 'car', capacity: 2 },\n  { time: '13:00', vehicle: 'car', capacity: 2 },\n  { time: '15:00', vehicle: 'car', capacity: 2 },\n  { time: '08:00', vehicle: 'motorcycle', capacity: 3 },\n  { time: '10:00', vehicle: 'motorcycle', capacity: 3 },\n  { time: '13:00', vehicle: 'motorcycle', capacity: 3 },\n  { time: '15:00', vehicle: 'motorcycle', capacity: 3 },\n];\n\nfor (let i = 0; i < 7; i++) {\n  const date = new Date(now);\n  date.setDate(now.getDate() + i);\n\n  // Lewati hari Minggu\n  if (date.getDay() === 0) continue;\n\n  const bookingDate = [\n    date.getFullYear(),\n    String(date.getMonth() + 1).padStart(2, '0'),\n    String(date.getDate()).padStart(2, '0'),\n  ].join('-');\n\n  for (const slot of slots) {\n    dates.push({\n      json: {\n        schedule_id: `SCH-${slot.vehicle.toUpperCase()}-${bookingDate}-${slot.time.replace(':', '')}`,\n        booking_date: bookingDate,\n        booking_time: slot.time,\n        vehicle_type: slot.vehicle,\n        capacity: slot.capacity,\n        booked_count: 0,\n        status: 'AVAILABLE',\n      },\n    });\n  }\n}\n\nreturn dates;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        48
+      ],
+      "id": "fa98b883-463b-48e3-8bb1-6a8fad7272b0",
+      "name": "Generate 7-Day Slots"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}_v2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        488,
+        -152
+      ],
+      "id": "723d17e6-d481-4a32-8229-b2183da2ad9a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gunakan tool ini untuk mencatat keluhan atau komplain pelanggan terkait layanan atau kondisi kendaraan ke sheet Complaints. Isi kolom complaint_id, customer_id, vehicle_id, description, status (gunakan OPEN), admin_notes (kosongkan atau isi -), dan created_at.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 531163598,
+          "mode": "list",
+          "cachedResultName": "Complaints",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=531163598"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "complaint_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('complaint_id__using_to_match_', ``, 'string') }}",
+            "customer_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_id', ``, 'string') }}",
+            "vehicle_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('vehicle_id', ``, 'string') }}",
+            "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('description', ``, 'string') }}",
+            "admin_notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('admin_notes', ``, 'string') }}",
+            "created_at": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('created_at', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "complaint_id"
+          ],
+          "schema": [
+            {
+              "id": "complaint_id",
+              "displayName": "complaint_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vehicle_id",
+              "displayName": "vehicle_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "admin_notes",
+              "displayName": "admin_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1384,
+        -152
+      ],
+      "id": "2f3a8404-c7ee-4d9a-8c16-1fbabc841d81",
+      "name": "Complaints Tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg",
+          "mode": "list",
+          "cachedResultName": "NEXRION - Rx Automotive Center Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1030485807,
+          "mode": "list",
+          "cachedResultName": "Activity_Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZN7Acf54smyq2-alK09PHxPaAiyUJSX4VmgiYI78cEg/edit#gid=1030485807"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "log_id": "={{ 'LOG-' + $now.toMillis() }}",
+            "telegram_chat_id": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+            "customer_message": "={{ $('Telegram Trigger').item.json.message.text }}",
+            "detected_intent": "={{ $json.output ? 'cs_or_booking' : 'general' }}",
+            "bot_response": "={{ $('AI Agent').item.json.output }}",
+            "created_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "complaint_id"
+          ],
+          "schema": [
+            {
+              "id": "log_id",
+              "displayName": "log_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telegram_chat_id",
+              "displayName": "telegram_chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_message",
+              "displayName": "customer_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "detected_intent",
+              "displayName": "detected_intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "bot_response",
+              "displayName": "bot_response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1512,
+        -152
+      ],
+      "id": "462c6527-db96-4b0f-abb4-f9eff94d4a8d",
+      "name": "Log Activity",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aZIUVuh1AE3ewDwz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e4232398-6461-4a56-813e-6a48a16b1729",
+              "leftValue": "={{ $json.message.from.is_bot }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e54005c6-09fa-4a58-94ac-8a26da482f24",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        128,
+        -272
+      ],
+      "id": "a44f73c8-fac8-4898-a4f8-28234e09e7c1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": "baidu/ernie-5.5-flash-preview:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -144
+      ],
+      "id": "80c881c5-341b-45ea-adc2-9e93374330ee",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "WhSk0yQdHjKKtFSi",
+          "name": "OpenRouter account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Services": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business Profile": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate 7-Day Slots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Existing Schedule": {
+      "main": [
+        [
+          {
+            "node": "Filter New Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter New Schedule": {
+      "main": [
+        [
+          {
+            "node": "Save New Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Schedule Slot": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bookings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 7-Day Slots": {
+      "main": [
+        [
+          {
+            "node": "Get Existing Schedule",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaints Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Activity": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6a2a9b22-1974-48fd-bf2c-5e730eccdb3d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1ebb9dc6eb9d0e4ebe269d3e2c9abbe50cf3ed924647cfafecfcb5e4b798ac57"
+  },
+  "nodeGroups": [],
+  "id": "BqZNPExZYgltVqsu",
+  "tags": []
+}
